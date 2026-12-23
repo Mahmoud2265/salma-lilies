@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilies for my Salma</title>
+<meta name="claude:search" content="A glowing animation of pink lilies made of ASCII characters inside copper and rose smoke on a black background, with twinkling sparks and a slow sway. It opens on a "Tap to open" screen; one tap starts a love song and the animation: stems grow, the flowers open, then it loops forever, with a small music on/off button. Under the picture is a dedication and a short love letter signed Mahmoud. Looks like generative ASCII art or a love card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one tall 9:16 glowing canvas centered on near-black, a single italic dedication beneath it. */
+:root{
+  --bg:#040203; --ink:#f7e6ee; --accent:#f06aa8; --petal:#f47fb4;
+  --font-display:"Cormorant Garamond","Palatino Linotype",Georgia,serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-display);-webkit-font-smoothing:antialiased}
+h1{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage{width:min(100vw,calc(82vh * 1080 / 1920));aspect-ratio:1080/1920;background:var(--bg)}
+.stage canvas{display:block;width:100%;height:100%}
+.dedication{font-style:italic;font-weight:500;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.2;letter-spacing:.02em;color:var(--petal);text-align:center;padding:18px 16px 14px;text-shadow:0 0 16px rgba(242,98,162,.55),0 0 36px rgba(242,98,162,.25)}
+.letter{max-width:540px;margin:0 auto;padding:6px 24px 72px;display:flex;flex-direction:column;gap:18px;text-align:center;font-style:italic;font-weight:500;font-size:clamp(1.25rem,4.2vw,1.55rem);line-height:1.65;color:var(--ink)}
+.letter p{margin:0;text-wrap:pretty}
+.letter .love{color:var(--petal);text-shadow:0 0 14px rgba(242,98,162,.45)}
+.letter .sign{margin-top:10px;font-size:clamp(1.6rem,5vw,2rem);color:var(--petal);text-shadow:0 0 16px rgba(242,98,162,.5)}
+</style>
+<style>
+.gate{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;width:100%;border:0;margin:0;padding:0;background:var(--bg);color:var(--petal);cursor:pointer;font-family:var(--font-display);transition:opacity .9s ease,visibility 0s linear .9s}
+.gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+.gate .ring{width:74px;height:74px;border-radius:50%;border:1.5px solid var(--petal);box-shadow:0 0 22px rgba(242,98,162,.5),inset 0 0 18px rgba(242,98,162,.25);animation:pulse 2.4s ease-in-out infinite}
+.gate .label{font-style:italic;font-weight:500;font-size:clamp(1.8rem,6vw,2.4rem);letter-spacing:.03em;text-shadow:0 0 16px rgba(242,98,162,.55)}
+.gate:focus-visible .ring{outline:2px solid var(--ink);outline-offset:6px}
+@keyframes pulse{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.06);opacity:1}}
+.music{position:fixed;right:16px;bottom:16px;z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,98,162,.5);background:rgba(4,2,3,.55);color:var(--petal);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(242,98,162,.3)}
+.music svg{width:20px;height:20px}
+.music .slash{display:none}
+.music.off{opacity:.65}
+.music.off .slash{display:block}
+.music:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+</style>
+<button type="button" class="gate" id="gate" aria-label="Tap to open">
+  <span class="ring" aria-hidden="true"></span>
+  <span class="label">Tap to open</span>
+</button>
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
+<button type="button" class="music off" id="music" aria-label="Music on or off" aria-pressed="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="slash" d="M3 3l18 18"/></svg>
+</button>
+<main class="page">
+  <section class="stage" id="stage">
+    <canvas id="c" role="img" aria-label="Glowing pink lilies made of text characters in drifting smoke"></canvas>
+  </section>
+  <h1 class="dedication">Lilies for my Salma</h1>
+  <section class="letter" aria-label="A message for Salma">
+    <p>you're more special to me than you'll ever be able to understand, my love.</p>
+    <p>sometimes i try to find the perfect words to explain what you mean to me, but somehow every word still feels too small.</p>
+    <p>you've become such a beautiful and important part of my life that i honestly can't imagine my days feeling the same without you. you're not just someone who's in my life, you've become someone who's deeply connected to my heart, You're my best friend, my first love, and my last.</p>
+    <p class="love">and i love you</p>
+    <p class="sign">Mahmoud</p>
+  </section>
+</main>
+
+<script>
+/* Port of glowing_lilies.py: lilies as 3D point clouds splatted into a character grid. */
+(() => {
+"use strict";
+
+const WIDTH = 1080, HEIGHT = 1920, FPS = 30, INTRO = 4.0, LOOP = 11.0, SEED = 11;
+const HALF = HEIGHT / WIDTH / 2;
+const BG = [4, 2, 3];
+const TAU = Math.PI * 2, D2R = Math.PI / 180;
+
+const STEM_TIMES = [0.0, 1.4], LEAF_TIMES = [0.9, 1.9], FIBER_TIMES = [[0.0, 1.2], [0.9, 1.6]];
+const BUD_TIMES = [1.3, 2.8], SMOKE_TIMES = [0.3, 1.2, 1.0], SPARKLE_TIMES = [3.0, 3.7];
+const FILL_HEAD = 1.4;
+
+const LILIES = [
+  [0.53, 0.59, 0.00, [0.03, 0.62, 0.78], 0.52, 8.0, [1.6, 3.5], 0, [0.03, 0.74, 0.67]],
+  [0.29, 1.13, 0.06, [-0.50, 0.42, 0.75], 0.49, 22.0, [1.0, 3.0], 1, [-0.40, 0.55, 0.73]],
+];
+const PETAL_WIDTH = 0.31, SEPAL_WIDTH = 0.23, PETAL_STEPS = [132, 40];
+const OPEN_PROFILE = [[24, 44, 64, 84, 106, 132], [28, 50, 70, 92, 116, 142]];
+const CLOSED_PROFILE = [24, 14, 4, -4, -10, -15];
+const PETAL_CUP = 0.17, PETAL_RUFFLE = 0.05;
+const FILAMENT_REACH = 0.70, FILAMENT_SPREAD = 0.24, PISTIL_REACH = 0.84;
+const ANTHER_LENGTH = 0.13, ANTHER_RADIUS = 0.016, ANTHER_BLEND = 0.9, ANTHER_LIFT = 0.6;
+const BUD_BASE = [0.69, 1.31, 0.03], BUD_AXIS = [0.36, 0.90, 0.25];
+const BUD_LENGTH = 0.56, BUD_RADIUS = 0.098, BUD_TWIST = 50.0;
+const STEMS = [
+  [[[0.54, 0.66], [0.56, 0.98], [0.60, 1.38], [0.61, 1.84]], 0.010],
+  [[[0.33, 1.17], [0.44, 1.36], [0.56, 1.58], [0.59, 1.84]], 0.009],
+  [[[0.69, 1.31], [0.68, 1.47], [0.65, 1.64], [0.62, 1.84]], 0.008],
+];
+const STEM_DEPTH = -0.04;
+const LEAVES = [
+  [[[0.55, 0.84], [0.68, 0.76], [0.82, 0.71], [0.95, 0.62]], 0.034, 60.0, -0.02],
+  [[[0.58, 1.34], [0.72, 1.24], [0.85, 1.16], [0.97, 1.03]], 0.030, -50.0, 0.02],
+  [[[0.56, 1.50], [0.43, 1.43], [0.30, 1.37], [0.17, 1.24]], 0.030, 40.0, 0.03],
+  [[[0.60, 1.64], [0.68, 1.50], [0.78, 1.42], [0.90, 1.36]], 0.024, -30.0, 0.04],
+];
+const LEAF_FOLD = 0.25, FIBERS = 120, FIBER_ROOT = [0.60, 1.84];
+const FIBER_TARGETS = [[0.53, 0.64], [0.33, 1.17], [0.69, 1.31], [0.93, 0.63], [0.96, 1.04], [0.12, 1.30],
+  [0.10, 0.92], [0.88, 0.90], [0.42, 0.82], [0.82, 1.38], [0.58, 0.75], [0.45, 1.05],
+  [0.25, 1.42], [0.75, 1.02]];
+const FIBER_WIDTH = 0.0045;
+const SWAY = 5.0, ROLL = 1.2, NOD = 2.0, BREATH = 0.04, GLOW_BREATH = 0.08;
+const CAUSTIC = 1.3, SPARKLES = 300, GLITTER = 140, GLITTER_SPREAD = 0.22, SPARK_ARM = 0.7, DETAIL_CELL = 3.5e-5;
+const SMOKE_LIGHT = 430.0, SMOKE_LINES = [4, 12];
+const SMOKE_VEIL = 0.45, SMOKE_EDGE = 0.9, SMOKE_WISP = 0.8, SMOKE_HAZE = 0.03;
+const SMOKE_COVER = [0.18, 0.58], SMOKE_REACH = 0.13, SMOKE_AURA = 1.8, SMOKE_TOP = 0.40;
+const LINE_HEIGHT = 0.95, CELL_FILL = 0.45, SMOOTHING = 0.6, BRIGHTNESS = 1.1, EXPOSURE = 1.0;
+const WHITE_POINT = [520.0, 1800.0], NEON_SHARE = 0.45;
+const GLOW_RADII = [2, 7, 22], GLOW_GAINS = [0.40, 0.36, 0.24];
+
+const PETAL_PINK = [242, 98, 162], PETAL_DEEP = [208, 46, 124];
+const PETAL_RIM = [255, 228, 242], PETAL_MIDRIB = [255, 196, 218], PETAL_THROAT = [255, 232, 224];
+const PETAL_LIGHT = 0.53, RIM_LIGHT = 1.0, MIDRIB_LIGHT = 0.5, THROAT_LIGHT = 0.30, VEINS = 7, VEIN_LIGHT = 0.45;
+const BUD_PINK = [238, 120, 164], BUD_DEEP = [214, 74, 136], BUD_LIGHT = 0.65, SEAM_LIGHT = 1.4;
+const STEM_COLOR = [186, 228, 160], STEM_LIGHT = 0.45;
+const LEAF_COLOR = [160, 214, 146], LEAF_RIM = [236, 255, 224], LEAF_LIGHT = 0.60;
+const FIBER_COLORS = [[214, 240, 180], [255, 238, 204], [255, 214, 168], [255, 192, 212]];
+const FIBER_CHANCE = [0.35, 0.30, 0.20, 0.15], FIBER_LIGHT = 1.1;
+const FILAMENT_COLOR = [255, 230, 222], PISTIL_COLOR = [252, 238, 220], FILAMENT_LIGHT = 2.4;
+const STIGMA_COLOR = [246, 214, 206];
+const ANTHER_COLORS = [[[104, 20, 50], [178, 52, 88]], [[150, 78, 34], [232, 150, 72]]];
+const SMOKE_COPPER = [218, 110, 132], SMOKE_ROSE = [240, 136, 182], SMOKE_CREST = [255, 214, 232];
+const SPARK_COLOR = [255, 250, 255], NEON_GLOW = [255, 105, 170];
+const KIND_GLOW = [0.22, 0.65, 0.50, 0.55, 0.45, 0.20, 2.2, 0.5];
+
+const SMOKE_M = 0, PETAL_M = 1, GREEN_M = 2, FILAMENT_M = 3, ANTHER_M = 4, STIGMA_M = 5, SPARK_M = 6, PISTIL_M = 7;
+const RAMPS = [" .,:;~", ".,:;+*#", ".,:;+*", ".:+*", ".:;+*", ".:+*", ".+*", "=+*"];
+const LD = (() => { const l = Math.hypot(-0.30, 0.60, 0.74); return [-0.30 / l, 0.60 / l, 0.74 / l]; })();
+
+/* ---------- helpers ---------- */
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const sstep = (lo, hi, x) => { let t = (x - lo) / (hi - lo); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
+const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const norm3 = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1e-9; return [v[0] / l, v[1] / l, v[2] / l]; };
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const world = (x, y, z = 0) => [x - 0.5, HALF - y, z];
+const luma3 = (r, g, b) => 0.30 * r + 0.59 * g + 0.11 * b;
+const spike10 = x => { const x2 = x * x, x4 = x2 * x2, x8 = x4 * x4; return x8 * x2; };
+
+function makeRng(seed) {
+  let a = seed >>> 0;
+  const next = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return {
+    next, uniform: (lo, hi) => lo + (hi - lo) * next(),
+    normal: (m = 0, s = 1) => { let u = 0; while (u === 0) u = next(); return m + s * Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * next()); },
+    choice: p => { let r = next(), c = 0; for (let i = 0; i < p.length; i++) { c += p[i]; if (r < c) return i; } return p.length - 1; },
+  };
+}
+
+function rotation(axis, angle) {
+  const [x, y, z] = norm3(axis), c = Math.cos(angle), s = Math.sin(angle), k = 1 - c;
+  return [c + x * x * k, x * y * k - z * s, x * z * k + y * s,
+          y * x * k + z * s, c + y * y * k, y * z * k - x * s,
+          z * x * k - y * s, z * y * k + x * s, c + z * z * k];
+}
+const mul3 = (A, B) => { const R = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]; return R; };
+const tr3 = A => [A[0], A[3], A[6], A[1], A[4], A[7], A[2], A[5], A[8]];
+const mulVec = (M, v) => [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[3] * v[0] + M[4] * v[1] + M[5] * v[2], M[6] * v[0] + M[7] * v[1] + M[8] * v[2]];
+
+function flowerFrame(axis, spin) {
+  axis = norm3(axis);
+  const side = norm3(cross3(axis, [0, 0, 1])), front = cross3(side, axis), c = Math.cos(spin), s = Math.sin(spin);
+  return [c * side[0] + s * front[0], c * side[1] + s * front[1], c * side[2] + s * front[2],
+          axis[0], axis[1], axis[2],
+          c * front[0] - s * side[0], c * front[1] - s * side[1], c * front[2] - s * side[2]];
+}
+
+function hash2(a, b, seed) { const h = Math.sin(a * 127.1 + b * 311.7 + seed * 74.7) * 43758.5453; return h - Math.floor(h); }
+function vnoise(x, y, seed) {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  let fx = x - xi, fy = y - yi; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+  const a = hash2(xi, yi, seed), b = hash2(xi + 1, yi, seed), c = hash2(xi, yi + 1, seed), d = hash2(xi + 1, yi + 1, seed);
+  const top = a + (b - a) * fx, bot = c + (d - c) * fx;
+  return top + (bot - top) * fy;
+}
+function fbm(x, y, oct, seed) {
+  let total = 0, amp = 0.5, norm = 0;
+  for (let k = 0; k < oct; k++) { total += amp * vnoise(x, y, seed + k); norm += amp; x = x * 2.03 + 1.7; y = y * 2.03 + 9.2; amp *= 0.5; }
+  return total / norm;
+}
+
+function bezier(pts, n) {
+  const out = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const t = n > 1 ? i / (n - 1) : 0, a = (1 - t) ** 3, b = 3 * (1 - t) ** 2 * t, c = 3 * (1 - t) * t * t, d = t ** 3;
+    for (let k = 0; k < 3; k++) out[i * 3 + k] = a * pts[0][k] + b * pts[1][k] + c * pts[2][k] + d * pts[3][k];
+  }
+  return out;
+}
+function gradRows(arr, n, k) {
+  const out = new Float32Array(arr.length);
+  for (let i = 0; i < n; i++) {
+    const lo = i === 0 ? 0 : i - 1, hi = i === n - 1 ? n - 1 : i + 1, div = hi - lo || 1;
+    for (let c = 0; c < k; c++) out[i * k + c] = (arr[hi * k + c] - arr[lo * k + c]) / div;
+  }
+  return out;
+}
+function sheetArea(grid, n0, n1) {
+  const area = new Float32Array(n0 * n1);
+  for (let i = 0; i < n0; i++) for (let j = 0; j < n1; j++) {
+    const i0 = Math.max(0, i - 1), i1 = Math.min(n0 - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(n1 - 1, j + 1);
+    const di = i1 - i0 || 1, dj = j1 - j0 || 1, a = (i1 * n1 + j) * 3, b = (i0 * n1 + j) * 3, c = (i * n1 + j1) * 3, d = (i * n1 + j0) * 3;
+    const ux = (grid[a] - grid[b]) / di, uy = (grid[a + 1] - grid[b + 1]) / di, uz = (grid[a + 2] - grid[b + 2]) / di;
+    const vx = (grid[c] - grid[d]) / dj, vy = (grid[c + 1] - grid[d + 1]) / dj, vz = (grid[c + 2] - grid[d + 2]) / dj;
+    area[i * n1 + j] = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+  }
+  return area;
+}
+function tube(path, n, radius, around) {
+  const g = gradRows(path, n, 3), pos = new Float32Array(n * around * 3), nrm = new Float32Array(n * around * 3), area = new Float32Array(n * around);
+  for (let i = 0; i < n; i++) {
+    const t = norm3([g[i * 3], g[i * 3 + 1], g[i * 3 + 2]]);
+    const ref = Math.abs(t[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1];
+    const side = norm3(cross3(t, ref)), up = cross3(t, side);
+    const seg = Math.hypot(g[i * 3], g[i * 3 + 1], g[i * 3 + 2]), r = radius[i];
+    for (let k = 0; k < around; k++) {
+      const a = TAU * k / around, ca = Math.cos(a), sa = Math.sin(a), o = (i * around + k) * 3;
+      for (let c = 0; c < 3; c++) { const ring = ca * side[c] + sa * up[c]; nrm[o + c] = ring; pos[o + c] = path[i * 3 + c] + r * ring; }
+      area[i * around + k] = seg * r * TAU / around;
+    }
+  }
+  return { pos, nrm, area };
+}
+function concatF32(list) { let n = 0; for (const a of list) n += a.length; const out = new Float32Array(n); let o = 0; for (const a of list) { out.set(a, o); o += a.length; } return out; }
+const linspace = (a, b, n) => { const out = new Float32Array(n); for (let i = 0; i < n; i++) out[i] = n > 1 ? a + (b - a) * i / (n - 1) : a; return out; };
+const interp6 = (s, p) => { const x = s * 5, i = Math.min(4, Math.floor(x)), f = x - i; return p[i] + (p[i + 1] - p[i]) * f; };
+
+/* ---------- box blur / glow ---------- */
+const scratch = { pre: new Float64Array(4096) };
+function blurAxis(src, dst, w, h, ch, r, vertical) {
+  const n = vertical ? h : w, lines = vertical ? w : h, stride = vertical ? w * ch : ch, lineStride = vertical ? ch : w * ch, inv = 1 / (2 * r + 1);
+  if (scratch.pre.length < n + 1) scratch.pre = new Float64Array(n + 1);
+  const pre = scratch.pre;
+  for (let c = 0; c < ch; c++) for (let l = 0; l < lines; l++) {
+    const base = l * lineStride + c; pre[0] = 0;
+    for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + src[base + i * stride];
+    for (let i = 0; i < n; i++) { const lo = i - r < 0 ? 0 : i - r, hi = i + r + 1 > n ? n : i + r + 1; dst[base + i * stride] = (pre[hi] - pre[lo]) * inv; }
+  }
+}
+function softGlow(src, w, h, ch, r) {
+  const a = new Float32Array(src.length), b = new Float32Array(src.length);
+  blurAxis(src, a, w, h, ch, r, true); blurAxis(a, b, w, h, ch, r, false);
+  blurAxis(b, a, w, h, ch, r, true); blurAxis(a, b, w, h, ch, r, false);
+  return b;
+}
+
+/* ---------- petals ---------- */
+function petalColor(s, v, out, o) {
+  const a = Math.abs(v);
+  const deep = Math.exp(-(((a - 0.45) / 0.26) ** 2)) * sstep(0.12, 0.45, s) * sstep(1.0, 0.65, s);
+  let col = mix3(PETAL_PINK, PETAL_DEEP, 0.75 * deep);
+  const midrib = Math.exp(-((v / 0.07) ** 2)) * sstep(0.95, 0.30, s);
+  const throat = sstep(0.30, 0.04, s);
+  const rim = Math.max(sstep(0.93, 1.0, a), sstep(0.96, 1.0, s));
+  const vein = Math.pow(0.5 + 0.5 * Math.cos(Math.PI * VEINS * v + 2.5 * s * Math.sign(v)), 12) * sstep(0.08, 0.30, s) * sstep(0.98, 0.70, s);
+  col = mix3(col, PETAL_MIDRIB, Math.max(0.6 * midrib, 0.7 * vein));
+  col = mix3(col, PETAL_THROAT, throat);
+  col = mix3(col, PETAL_RIM, rim);
+  const light = PETAL_LIGHT * (0.75 + 0.5 * sstep(0.2, 0.9, a)) + RIM_LIGHT * rim + MIDRIB_LIGHT * midrib + THROAT_LIGHT * throat + VEIN_LIGHT * vein;
+  out[o] = col[0] * light; out[o + 1] = col[1] * light; out[o + 2] = col[2] * light;
+}
+
+class Lily {
+  constructor(spec, rng, detail) {
+    const [x, y, z, axis, size, spin, times, anther, stamenAxis] = spec;
+    this.STEPS = 240;
+    this.S0 = Math.max(16, Math.round(PETAL_STEPS[0] * detail));
+    this.S1 = Math.max(16, Math.round(PETAL_STEPS[1] * detail));
+    this.center = world(x, y, z); this.size = size; this.times = times;
+    this.frame = flowerFrame(axis, spin * D2R);
+    this.antherColors = ANTHER_COLORS[anther];
+    this.offset = rng.uniform(0, TAU);
+    this.nodAxis = [Math.cos(this.offset), 0, Math.sin(this.offset)];
+    const { S0, S1 } = this, per = S0 * S1, N = 6 * per;
+    this.N = N;
+    this.kind = new Uint8Array(N); this.step = new Uint16Array(N);
+    this.cphi = new Float32Array(N); this.sphi = new Float32Array(N);
+    this.across = new Float32Array(N); this.lift = new Float32Array(N);
+    this.s = new Float32Array(N); this.color = new Float32Array(N * 3); this.shimmer = new Float32Array(N);
+    for (let k = 0; k < 6; k++) {
+      const kind = k % 2, width = kind ? SEPAL_WIDTH : PETAL_WIDTH, wph = rng.uniform(0, TAU), phi = TAU * k / 6 + rng.uniform(-0.06, 0.06);
+      for (let i = 0; i < S0; i++) {
+        const s = i / (S0 - 1), shape = Math.pow(Math.max(Math.sin(Math.PI * Math.pow(0.07 + 0.93 * s, 0.95)), 0), 0.80);
+        for (let j = 0; j < S1; j++) {
+          const v = -1 + 2 * j / (S1 - 1), idx = k * per + i * S1 + j, wave = 17 * s + wph + 1.2 * Math.sign(v);
+          let lift = (PETAL_CUP * v * v - 0.055 * Math.exp(-((v / 0.16) ** 2))) * shape * width / 0.29;
+          lift += PETAL_RUFFLE * Math.sin(wave) * Math.pow(Math.abs(v), 2.5) * shape;
+          this.kind[idx] = kind; this.step[idx] = Math.round(s * this.STEPS);
+          this.cphi[idx] = Math.cos(phi); this.sphi[idx] = Math.sin(phi);
+          this.across[idx] = v * shape * width; this.lift[idx] = lift; this.s[idx] = s;
+          this.shimmer[idx] = fbm(s * 5 + 3.1 * k, v * 2.2 + 7 * k, 3, 50 + k);
+          petalColor(s, v, this.color, idx * 3);
+        }
+      }
+    }
+    const L = this.STEPS + 1, sArr = linspace(0, 1, L);
+    this.closedP = new Float32Array(L); this.openP = [new Float32Array(L), new Float32Array(L)];
+    for (let i = 0; i < L; i++) { this.closedP[i] = interp6(sArr[i], CLOSED_PROFILE); this.openP[0][i] = interp6(sArr[i], OPEN_PROFILE[0]); this.openP[1][i] = interp6(sArr[i], OPEN_PROFILE[1]); }
+    this.cS = new Float32Array(2 * L); this.cC = new Float32Array(2 * L); this.cR = new Float32Array(2 * L); this.cH = new Float32Array(2 * L);
+    this.posBuf = new Float32Array(N * 3);
+    const tmp = new Float32Array(N * 3); this.fillLocal(1.0, tmp);
+    this.area = new Float32Array(N);
+    for (let k = 0; k < 6; k++) this.area.set(sheetArea(tmp.subarray(k * per * 3, (k + 1) * per * 3), S0, S1), k * per);
+    this.tmpLocal = tmp;
+    this._stamens(rng, norm3(mulVec(this.frame, stamenAxis)));
+  }
+  curves(bloom) {
+    const L = this.STEPS + 1, step = 1 / this.STEPS;
+    for (let kd = 0; kd < 2; kd++) {
+      let r = 0.05, h = 0;
+      for (let i = 0; i < L; i++) {
+        const th = (this.closedP[i] + (this.openP[kd][i] - this.closedP[i]) * bloom) * D2R, sn = Math.sin(th), cs = Math.cos(th);
+        r += sn * step; h += cs * step;
+        const o = kd * L + i; this.cS[o] = sn; this.cC[o] = cs; this.cR[o] = r; this.cH[o] = h;
+      }
+    }
+  }
+  fillLocal(bloom, out) {
+    this.curves(bloom);
+    const L = this.STEPS + 1, N = this.N, ab = 0.55 + 0.45 * bloom, size = this.size;
+    for (let p = 0; p < N; p++) {
+      const key = this.kind[p] * L + this.step[p], lift = this.lift[p];
+      const radial = this.cR[key] - lift * this.cC[key], height = this.cH[key] + lift * this.cS[key], across = this.across[p] * ab;
+      out[p * 3] = (radial * this.cphi[p] - across * this.sphi[p]) * size;
+      out[p * 3 + 1] = height * size;
+      out[p * 3 + 2] = (radial * this.sphi[p] + across * this.cphi[p]) * size;
+    }
+  }
+  _stamens(rng, up) {
+    const side = norm3(cross3(up, [0, 0, 1])), ahead = cross3(up, side);
+    const lines = [], aP = [], aN = [], aK = [];
+    for (let k = 0; k < 7; k++) {
+      const pistil = k === 6, angle = TAU * (k + 0.5) / 6 + rng.uniform(-0.15, 0.15);
+      const out = [Math.cos(angle) * side[0] + Math.sin(angle) * ahead[0], Math.cos(angle) * side[1] + Math.sin(angle) * ahead[1], Math.cos(angle) * side[2] + Math.sin(angle) * ahead[2]];
+      const reach = pistil ? PISTIL_REACH : FILAMENT_REACH * rng.uniform(0.92, 1.05);
+      const spread = pistil ? 0.10 : FILAMENT_SPREAD * rng.uniform(0.85, 1.1);
+      const pt = (a, b) => [up[0] * a + out[0] * b, up[1] * a + out[1] * b, up[2] * a + out[2] * b];
+      const path = bezier([pt(0.05, 0), pt(reach * 0.4, 0.17 * spread), pt(reach * 0.8, 0.38 * spread), pt(reach, spread)], 48);
+      const radius = pistil ? linspace(0.016, 0.022, 48) : linspace(0.012, 0.008, 48);
+      const tb = tube(path, 48, radius, 10), col = pistil ? PISTIL_COLOR : FILAMENT_COLOR;
+      const lc = new Float32Array(tb.pos.length);
+      for (let i = 0; i < tb.area.length; i++) { lc[i * 3] = col[0]; lc[i * 3 + 1] = col[1]; lc[i * 3 + 2] = col[2]; }
+      lines.push({ pos: tb.pos, area: tb.area, color: lc });
+      aP.push(path.subarray(12)); aN.push(new Float32Array(path.length - 12)); aK.push(new Uint8Array(44).fill(pistil ? PISTIL_M : FILAMENT_M));
+      if (pistil) {
+        const m = 700, bp = new Float32Array(m * 3), bn = new Float32Array(m * 3), last = [path[47 * 3], path[47 * 3 + 1], path[47 * 3 + 2]];
+        for (let i = 0; i < m; i++) {
+          const b = norm3([rng.normal(), rng.normal(), rng.normal()]), lobes = 1 + 0.22 * Math.cos(3 * Math.atan2(b[2], b[0]));
+          bp[i * 3] = last[0] + b[0] * 0.040 * lobes; bp[i * 3 + 1] = last[1] + b[1] * 0.026 * lobes; bp[i * 3 + 2] = last[2] + b[2] * 0.040 * lobes;
+          bn[i * 3] = b[0]; bn[i * 3 + 1] = b[1]; bn[i * 3 + 2] = b[2];
+        }
+        aP.push(bp); aN.push(bn); aK.push(new Uint8Array(m).fill(STIGMA_M));
+      } else {
+        const t = norm3([path[47 * 3] - path[42 * 3], path[47 * 3 + 1] - path[42 * 3 + 1], path[47 * 3 + 2] - path[42 * 3 + 2]]);
+        const bar = new Float32Array(18 * 3), rr = new Float32Array(18);
+        for (let i = 0; i < 18; i++) {
+          const al = -1 + 2 * i / 17;
+          for (let c = 0; c < 3; c++) bar[i * 3 + c] = path[47 * 3 + c] + 0.5 * ANTHER_LENGTH * al * t[c] + 0.015 * al * al * out[c];
+          rr[i] = ANTHER_RADIUS * Math.sqrt(clamp(1.15 - al * al, 0, 1));
+        }
+        const tb2 = tube(bar, 18, rr, 12);
+        aP.push(tb2.pos); aN.push(tb2.nrm); aK.push(new Uint8Array(18 * 12).fill(ANTHER_M));
+      }
+    }
+    this.linePos = concatF32(lines.map(l => l.pos)); this.lineArea = concatF32(lines.map(l => l.area)); this.lineCol = concatF32(lines.map(l => l.color));
+    this.lineColor = new Float32Array(this.lineCol.length);
+    for (let i = 0; i < this.lineArea.length; i++) { const f = FILAMENT_LIGHT * this.lineArea[i] * this.size * this.size; for (let c = 0; c < 3; c++) this.lineColor[i * 3 + c] = this.lineCol[i * 3 + c] * f; }
+    this.anPos = concatF32(aP); this.anNrm = concatF32(aN);
+    let tot = 0; for (const a of aK) tot += a.length;
+    this.anKind = new Uint8Array(tot); let o = 0; for (const a of aK) { this.anKind.set(a, o); o += a.length; }
+  }
+  state(sec, phase) {
+    const [t0, t1] = this.times, span = t1 - t0, fill = (sec - t0) / span * 1.25;
+    const bloom = sstep(t0 + 0.25 * span, t1, sec) * (1 - 0.5 * BREATH * (1 - Math.cos(phase + this.offset)));
+    return [fill, bloom, 1 + GLOW_BREATH * Math.sin(phase + this.offset)];
+  }
+  placement(phase, turn, pivot) {
+    const nod = rotation(this.nodAxis, NOD * D2R * Math.sin(phase + 2 * this.offset));
+    const M = mul3(mul3(this.frame, tr3(nod)), tr3(turn)), d = [this.center[0] - pivot[0], this.center[1] - pivot[1], this.center[2] - pivot[2]], t = mulVec(turn, d);
+    return [M, [t[0] + pivot[0], t[1] + pivot[1], t[2] + pivot[2]]];
+  }
+}
+
+class Bud {
+  constructor(rng, detail) {
+    this.base = world(...BUD_BASE);
+    const frame = flowerFrame(BUD_AXIS, 0);
+    this.offset = rng.uniform(0, TAU); this.nodAxis = [Math.cos(this.offset), 0, Math.sin(this.offset)];
+    const n0 = Math.round(130 * detail), n1 = Math.round(110 * detail), N = n0 * n1;
+    this.pos = new Float32Array(N * 3); this.s = new Float32Array(N); this.color = new Float32Array(N * 3);
+    for (let i = 0; i < n0; i++) {
+      const s = i / (n0 - 1);
+      for (let j = 0; j < n1; j++) {
+        const a = TAU * j / n1, tw = a + BUD_TWIST * D2R * s, lobes = 1 + 0.08 * Math.cos(3 * tw);
+        const r = BUD_RADIUS * Math.max(Math.pow(Math.max(Math.sin(Math.PI * Math.pow(s, 1.6)), 0), 0.7) * lobes, 0.14 * (1 - s));
+        const p = [r * Math.cos(a), s * BUD_LENGTH, r * Math.sin(a)], o = (i * n1 + j) * 3;
+        for (let c = 0; c < 3; c++) this.pos[o + c] = p[0] * frame[c] + p[1] * frame[3 + c] + p[2] * frame[6 + c];
+        this.s[i * n1 + j] = s;
+        const seam = Math.exp(-(1 + Math.cos(3 * tw)) / 0.05);
+        let col = mix3(BUD_DEEP, BUD_PINK, sstep(0.25, 0.85, s));
+        col = mix3(col, PETAL_RIM, Math.max(seam, sstep(0.88, 1.0, s)));
+        col = mix3(col, STEM_COLOR, sstep(0.14, 0.03, s));
+        const light = BUD_LIGHT * (1 + SEAM_LIGHT * seam + 0.8 * sstep(0.86, 1.0, s));
+        this.color[o] = col[0] * light; this.color[o + 1] = col[1] * light; this.color[o + 2] = col[2] * light;
+      }
+    }
+    this.area = sheetArea(this.pos, n0, n1); this.N = N;
+  }
+  placement(phase, turn, pivot) {
+    const nod = rotation(this.nodAxis, NOD * D2R * Math.sin(phase + this.offset));
+    const M = mul3(tr3(nod), tr3(turn)), d = [this.base[0] - pivot[0], this.base[1] - pivot[1], this.base[2] - pivot[2]], t = mulVec(turn, d);
+    return [M, [t[0] + pivot[0], t[1] + pivot[1], t[2] + pivot[2]]];
+  }
+}
+
+class Greenery {
+  constructor(rng, detail) {
+    this.detail = detail;
+    const parts = [];
+    for (const [pts, radius] of STEMS) parts.push(this._stem(pts, radius));
+    for (const lf of LEAVES) parts.push(this._leaf(...lf));
+    for (let i = 0; i < FIBERS; i++) parts.push(this._fiber(i, rng));
+    this.pos = concatF32(parts.map(p => p.pos)); this.color = concatF32(parts.map(p => p.color)); this.area = concatF32(parts.map(p => p.area));
+    this.u = concatF32(parts.map(p => p.u)); this.start = concatF32(parts.map(p => p.start)); this.length = concatF32(parts.map(p => p.length));
+    this.N = this.area.length;
+  }
+  _timed(n, start, length) { return { start: new Float32Array(n).fill(start), length: new Float32Array(n).fill(length) }; }
+  _stem(points, radius) {
+    const around = Math.max(10, Math.round(22 * this.detail)), n = Math.round(220 * this.detail);
+    const path = bezier(points.map(([x, y]) => world(x, y, STEM_DEPTH)), n);
+    const tb = tube(path, n, new Float32Array(n).fill(radius), around), N = n * around;
+    const u = new Float32Array(N), color = new Float32Array(N * 3);
+    for (let i = 0; i < n; i++) for (let k = 0; k < around; k++) { u[i * around + k] = 1 - i / (n - 1); }
+    for (let i = 0; i < N; i++) { color[i * 3] = STEM_COLOR[0] * STEM_LIGHT; color[i * 3 + 1] = STEM_COLOR[1] * STEM_LIGHT; color[i * 3 + 2] = STEM_COLOR[2] * STEM_LIGHT; }
+    return { pos: tb.pos, color, area: tb.area, u, ...this._timed(N, STEM_TIMES[0], STEM_TIMES[1] - STEM_TIMES[0]) };
+  }
+  _leaf(points, width, twist, depth) {
+    const n = Math.round(140 * this.detail), m = Math.max(8, Math.round(16 * this.detail)), N = n * m;
+    const path = bezier(points.map(([x, y]) => world(x, y, depth)), n), g = gradRows(path, n, 3);
+    const grid = new Float32Array(N * 3), color = new Float32Array(N * 3), u = new Float32Array(N);
+    for (let i = 0; i < n; i++) {
+      const s = i / (n - 1), t = norm3([g[i * 3], g[i * 3 + 1], g[i * 3 + 2]]), side0 = norm3(cross3(t, [0, 0, 1])), normal0 = cross3(t, side0);
+      const turn = twist * D2R * s, ct = Math.cos(turn), st = Math.sin(turn);
+      const half = width * Math.pow(Math.max(Math.sin(Math.PI * Math.pow(s, 0.8)), 0), 0.7);
+      for (let j = 0; j < m; j++) {
+        const v = -1 + 2 * j / (m - 1), across = v * half, o = (i * m + j) * 3;
+        for (let c = 0; c < 3; c++) {
+          const side = ct * side0[c] + st * normal0[c], normal = ct * normal0[c] - st * side0[c];
+          grid[o + c] = path[i * 3 + c] + across * side + LEAF_FOLD * Math.abs(across) * normal;
+        }
+        const rim = sstep(0.70, 1.0, Math.abs(v)), mid = Math.exp(-((v / 0.12) ** 2)), col = mix3(LEAF_COLOR, LEAF_RIM, rim), f = LEAF_LIGHT * (1 + 1.6 * rim + 0.6 * mid);
+        color[o] = col[0] * f; color[o + 1] = col[1] * f; color[o + 2] = col[2] * f; u[i * m + j] = s;
+      }
+    }
+    return { pos: grid, color, area: sheetArea(grid, n, m), u, ...this._timed(N, LEAF_TIMES[0], LEAF_TIMES[1] - LEAF_TIMES[0]) };
+  }
+  _fiber(i, rng) {
+    const n = Math.round(260 * this.detail), tg = FIBER_TARGETS[i % FIBER_TARGETS.length];
+    const target = [tg[0] + rng.normal(0, 0.035), tg[1] + rng.normal(0, 0.035)], root = [FIBER_ROOT[0] + rng.normal(0, 0.018), FIBER_ROOT[1]];
+    const lift = [rng.normal(0, 0.05), -rng.uniform(0.25, 0.5)], bend = [rng.normal(0, 0.10), rng.uniform(0.08, 0.3)], depth = rng.uniform(-0.06, 0.06);
+    const path = bezier([world(root[0], root[1], depth), world(root[0] + lift[0], root[1] + lift[1], depth), world(target[0] + bend[0], target[1] + bend[1], depth), world(target[0], target[1], depth)], n);
+    const g = gradRows(path, n, 3), amp = rng.uniform(0.008, 0.035), freq = rng.uniform(1.0, 2.6), ph = rng.uniform(0, TAU);
+    for (let k = 0; k < n; k++) {
+      const u = k / (n - 1), t = norm3([g[k * 3], g[k * 3 + 1], g[k * 3 + 2]]), w = amp * Math.sin(TAU * freq * u + ph) * Math.sin(Math.PI * u);
+      path[k * 3] += -t[1] * w; path[k * 3 + 1] += t[0] * w;
+    }
+    const g2 = gradRows(path, n, 3), area = new Float32Array(n), color = new Float32Array(n * 3), uu = new Float32Array(n);
+    const str0 = FIBER_LIGHT * Math.pow(rng.uniform(0.15, 1.0), 1.6), col = FIBER_COLORS[rng.choice(FIBER_CHANCE)], start = rng.uniform(...FIBER_TIMES[0]), length = rng.uniform(...FIBER_TIMES[1]);
+    for (let k = 0; k < n; k++) {
+      const u = k / (n - 1), st = str0 * sstep(1.0, 0.75, u) * sstep(0.0, 0.1, u);
+      area[k] = Math.hypot(g2[k * 3], g2[k * 3 + 1], g2[k * 3 + 2]) * FIBER_WIDTH; uu[k] = u;
+      color[k * 3] = col[0] * st; color[k * 3 + 1] = col[1] * st; color[k * 3 + 2] = col[2] * st;
+    }
+    return { pos: path, color, area, u: uu, ...this._timed(n, start, length) };
+  }
+}
+
+/* ---------- smoke ---------- */
+class Smoke {
+  constructor(cols, rows, ux, uy, aura) {
+    const c = cols * rows;
+    this.n0 = new Float32Array(c); this.n1 = new Float32Array(c); this.q1 = new Float32Array(c); this.q2 = new Float32Array(c);
+    this.r0 = new Float32Array(c); this.r1 = new Float32Array(c); this.strength = new Float32Array(c);
+    this.color = new Float32Array(c * 3); this.crest = new Float32Array(c * 3); this.delay = new Float32Array(c);
+    const crest = [SMOKE_CREST[0] / 255, SMOKE_CREST[1] / 255, SMOKE_CREST[2] / 255];
+    for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+      const i = row * cols + col, x = (col + 0.5) * ux, y = (row + 0.5) * uy;
+      const w1 = fbm(x * 1.6, y * 1.6, 4, 21), w2 = fbm(x * 1.6 + 5.2, y * 1.6 + 1.3, 4, 23);
+      this.n0[i] = fbm(x * 1.8 + 1.4 * w1, y * 0.7 + 1.2 * w2, 5, 25);
+      this.n1[i] = fbm(x * 2.4 + 1.6 * w2, y * 0.55 - 0.8 * w1, 4, 29);
+      this.q1[i] = fbm(x * 2.0, y * 2.0, 3, 31) - 0.5; this.q2[i] = fbm(x * 2.0 + 3.3, y * 2.0, 3, 37) - 0.5;
+      this.r0[i] = fbm(x * 3.0 + 2.0 * w2, y * 2.4, 3, 45); this.r1[i] = fbm(x * 3.6, y * 3.0 + 2.0 * w1, 3, 47);
+      const density = sstep(SMOKE_COVER[0], SMOKE_COVER[1], fbm(x * 1.1 + 0.6 * w1, y * 0.8, 4, 41));
+      const envelope = SMOKE_AURA * Math.pow(aura[i], 0.8) * sstep(1.95, 1.40, y) + SMOKE_TOP * sstep(0.50, 0.0, y);
+      this.strength[i] = SMOKE_LIGHT * density * envelope;
+      const tint = fbm(x * 2.0 + 9.0, y * 2.0, 3, 43), cc = mix3(SMOKE_COPPER, SMOKE_ROSE, sstep(0.35, 0.65, tint));
+      for (let k = 0; k < 3; k++) { this.color[i * 3 + k] = cc[k] / 255; this.crest[i * 3 + k] = crest[k] - cc[k] / 255; }
+      this.delay[i] = SMOKE_TIMES[1] * clamp((HALF * 2 - y) / (HALF * 2), 0, 1);
+    }
+    this.count = c;
+  }
+  light(sec, phase, out) {
+    const c = Math.cos(phase), s = Math.sin(phase), fade = sec < SMOKE_TIMES[0] + SMOKE_TIMES[1] + SMOKE_TIMES[2];
+    for (let i = 0; i < this.count; i++) {
+      const a = TAU * SMOKE_LINES[0] * this.n0[i] + 1.2 * (this.q1[i] * c + this.q2[i] * s) - phase;
+      const b = TAU * SMOKE_LINES[1] * this.n1[i] + 0.8 * (this.q2[i] * c - this.q1[i] * s) - 2 * phase;
+      const ga = sstep(0.25, 0.95, 0.5 + 0.5 * Math.cos(TAU * 2 * this.r0[i] + phase));
+      const gb = sstep(0.25, 0.95, 0.5 + 0.5 * Math.cos(TAU * 2 * this.r1[i] - phase));
+      const wave = 0.5 + 0.5 * Math.cos(a), veil = (0.5 + 0.5 * ga) * sstep(0.50, 0.95, wave);
+      const edge = (0.3 + 0.7 * ga) * Math.exp(-(((wave - 0.55) / 0.07) ** 2));
+      const wisp = (0.2 + 0.8 * veil) * gb * spike10(0.5 + 0.5 * Math.cos(b));
+      let st = this.strength[i] * (SMOKE_VEIL * veil + SMOKE_EDGE * edge + SMOKE_WISP * wisp + SMOKE_HAZE);
+      if (fade) st *= sstep(0.0, SMOKE_TIMES[2], sec - SMOKE_TIMES[0] - this.delay[i]);
+      const cr = Math.min(0.8 * (edge + wisp), 0.6);
+      out[i * 3] = (this.color[i * 3] + this.crest[i * 3] * cr) * st;
+      out[i * 3 + 1] = (this.color[i * 3 + 1] + this.crest[i * 3 + 1] * cr) * st;
+      out[i * 3 + 2] = (this.color[i * 3 + 2] + this.crest[i * 3 + 2] * cr) * st;
+    }
+  }
+}
+
+/* ---------- scene ---------- */
+class Scene {
+  constructor(width, height, cellW, cellH) {
+    this.cols = Math.floor(width / cellW); this.rows = Math.floor(height / cellH); this.count = this.cols * this.rows;
+    this.ux = cellW / width; this.uy = cellH / width; this.cellArea = this.ux * this.uy;
+    const rng = makeRng(SEED), detail = clamp(Math.sqrt(DETAIL_CELL / this.cellArea), 0.45, 1.5);
+    this.lilies = LILIES.map(sp => new Lily(sp, rng, detail));
+    this.bud = new Bud(rng, detail);
+    this.green = new Greenery(rng, detail);
+    this.pivot = world(FIBER_ROOT[0], FIBER_ROOT[1]);
+    for (const l of this.lilies) {
+      l.paint = new Float32Array(l.N * 3);
+      for (let i = 0; i < l.N; i++) { const f = l.area[i] / this.cellArea; for (let c = 0; c < 3; c++) l.paint[i * 3 + c] = l.color[i * 3 + c] * f; }
+      l.linePaint = new Float32Array(l.lineColor.length);
+      for (let i = 0; i < l.lineColor.length; i++) l.linePaint[i] = l.lineColor[i] / this.cellArea;
+    }
+    const b = this.bud; b.paint = new Float32Array(b.N * 3);
+    for (let i = 0; i < b.N; i++) { const f = b.area[i] / this.cellArea; for (let c = 0; c < 3; c++) b.paint[i * 3 + c] = b.color[i * 3 + c] * f; }
+    const g = this.green; g.paint = new Float32Array(g.N * 3);
+    for (let i = 0; i < g.N; i++) { const f = g.area[i] / this.cellArea; for (let c = 0; c < 3; c++) g.paint[i * 3 + c] = g.color[i * 3 + c] * f; }
+    this.smoke = new Smoke(this.cols, this.rows, this.ux, this.uy, this._aura());
+    this.sparkles = this.lilies.map((l, i) => {
+      const chosen = [], pick = [];
+      for (let k = 0; k < SPARKLES; k++) { const keep = rng.next() < 0.5 + 0.5 * (i === 0); const p = Math.floor(rng.next() * l.N); if (keep) { chosen.push(k); pick.push(p); } }
+      return { chosen: Int32Array.from(chosen), pick: Int32Array.from(pick) };
+    });
+    this.sparkRate = new Float32Array(SPARKLES); this.sparkOff = new Float32Array(SPARKLES); this.sparkStart = new Float32Array(SPARKLES);
+    for (let k = 0; k < SPARKLES; k++) { this.sparkRate[k] = 1 + Math.floor(rng.next() * 3); this.sparkOff[k] = rng.uniform(0, TAU); this.sparkStart[k] = rng.uniform(...SPARKLE_TIMES); }
+    const dust = makeRng(SEED + 7), home = [...this.lilies.map(l => l.center), this.bud.base];
+    this.gPos = new Float32Array(GLITTER * 3); this.gRate = new Float32Array(GLITTER); this.gOff = new Float32Array(GLITTER); this.gStart = new Float32Array(GLITTER);
+    for (let k = 0; k < GLITTER; k++) {
+      const h = home[Math.floor(dust.next() * home.length)];
+      this.gPos[k * 3] = h[0] + dust.normal(0, GLITTER_SPREAD); this.gPos[k * 3 + 1] = h[1] + dust.normal(0, GLITTER_SPREAD) * 1.2; this.gPos[k * 3 + 2] = h[2] + dust.normal(0, GLITTER_SPREAD) * 0.3;
+      this.gRate[k] = 1 + Math.floor(dust.next() * 3); this.gOff[k] = dust.uniform(0, TAU); this.gStart[k] = dust.uniform(...SPARKLE_TIMES);
+    }
+    this.light = new Float32Array(this.count * 3); this.groups = new Float32Array(this.count * 4); this.smokeBuf = new Float32Array(this.count * 3);
+    this.color = new Float32Array(this.count * 3); this.kind = new Uint8Array(this.count);
+    this.stampBest = new Int32Array(this.count); this.bestZ = new Float32Array(this.count); this.bestIdx = new Int32Array(this.count); this.cnt = new Int32Array(this.count);
+    this.stamp = 0;
+  }
+  cell(x, y) {
+    const col = Math.floor((0.5 + x) / this.ux), row = Math.floor((HALF - y) / this.uy);
+    return (col >= 0 && col < this.cols && row >= 0 && row < this.rows) ? row * this.cols + col : -1;
+  }
+  _aura() {
+    const { cols, rows } = this, acc = new Float32Array(this.count);
+    for (const l of this.lilies) {
+      const loc = new Float32Array(l.N * 3); l.fillLocal(1.0, loc); const F = l.frame;
+      for (let i = 0; i < l.N; i++) {
+        const x = loc[i * 3], y = loc[i * 3 + 1], z = loc[i * 3 + 2];
+        const c = this.cell(x * F[0] + y * F[3] + z * F[6] + l.center[0], x * F[1] + y * F[4] + z * F[7] + l.center[1]);
+        if (c >= 0) acc[c] += l.area[i];
+      }
+    }
+    const b = this.bud;
+    for (let i = 0; i < b.N; i++) { const c = this.cell(b.pos[i * 3] + b.base[0], b.pos[i * 3 + 1] + b.base[1]); if (c >= 0) acc[c] += b.area[i]; }
+    const aura = softGlow(acc, cols, rows, 1, Math.max(2, Math.round(SMOKE_REACH / this.ux)));
+    const sorted = Float32Array.from(aura).sort(), p = sorted[Math.min(sorted.length - 1, Math.floor(0.995 * (sorted.length - 1)))] || 1;
+    for (let i = 0; i < aura.length; i++) aura[i] = Math.sqrt(clamp(aura[i] / p, 0, 1));
+    return aura;
+  }
+  add(cell, r, g, b, grp) { const L = this.light, i = cell * 3; L[i] += r; L[i + 1] += g; L[i + 2] += b; this.groups[grp * this.count + cell] += 0.30 * r + 0.59 * g + 0.11 * b; }
+
+  render(sec) {
+    const phase = TAU * (sec - INTRO) / LOOP;
+    const turn = mul3(rotation([0, 0, 1], ROLL * D2R * Math.sin(phase + 0.9)), rotation([0, 1, 0], SWAY * D2R * Math.sin(phase)));
+    const { count, cols, rows } = this, L = this.light, G = this.groups;
+    this.smoke.light(sec, phase, this.smokeBuf); L.set(this.smokeBuf); G.fill(0);
+    for (let i = 0; i < count; i++) G[i] = luma3(L[i * 3], L[i * 3 + 1], L[i * 3 + 2]);
+
+    // greenery
+    const g = this.green, tT = tr3(turn), pv = this.pivot, oG = mulVec(tT, pv), gox = pv[0] - (pv[0] * tT[0] + pv[1] * tT[3] + pv[2] * tT[6]), goy = pv[1] - (pv[0] * tT[1] + pv[1] * tT[4] + pv[2] * tT[7]), goz = pv[2] - (pv[0] * tT[2] + pv[1] * tT[5] + pv[2] * tT[8]);
+    void oG;
+    const intro = sec < INTRO;
+    for (let i = 0; i < g.N; i++) {
+      const px = g.pos[i * 3], py = g.pos[i * 3 + 1], pz = g.pos[i * 3 + 2];
+      const x = px * tT[0] + py * tT[3] + pz * tT[6] + gox, y = px * tT[1] + py * tT[4] + pz * tT[7] + goy;
+      const c = this.cell(x, y); if (c < 0) continue;
+      let f = 1;
+      if (intro) { const front = (sec - g.start[i]) / g.length[i] * 1.15, u = g.u[i]; f = sstep(u, u + 0.08, front) + 2.0 * FILL_HEAD * Math.exp(-(((front - u - 0.05) / 0.04) ** 2)); }
+      this.add(c, g.paint[i * 3] * f, g.paint[i * 3 + 1] * f, g.paint[i * 3 + 2] * f, GREEN_M);
+    }
+    void goz;
+
+    // bud
+    {
+      const b = this.bud, [t0, t1] = BUD_TIMES, fill = (sec - t0) / (t1 - t0) * 1.2;
+      if (fill > 0) {
+        const [M, o] = b.placement(phase, turn, pv), light = 1 + GLOW_BREATH * Math.sin(phase + b.offset);
+        for (let i = 0; i < b.N; i++) {
+          const px = b.pos[i * 3], py = b.pos[i * 3 + 1], pz = b.pos[i * 3 + 2];
+          const c = this.cell(px * M[0] + py * M[3] + pz * M[6] + o[0], px * M[1] + py * M[4] + pz * M[7] + o[1]); if (c < 0) continue;
+          let f = light;
+          if (fill < 1.5) { const s = b.s[i]; f *= sstep(s, s + 0.12, fill) + FILL_HEAD * Math.exp(-(((fill - s - 0.06) / 0.06) ** 2)); }
+          this.add(c, b.paint[i * 3] * f, b.paint[i * 3 + 1] * f, b.paint[i * 3 + 2] * f, PETAL_M);
+        }
+      }
+    }
+
+    // lilies
+    const opaque = [], sparks = [];
+    this.lilies.forEach((l, li) => {
+      const [fill, bloom, glow] = l.state(sec, phase);
+      if (fill <= 0) return;
+      const [M, o] = l.placement(phase, turn, pv), loc = l.tmpLocal, pb = l.posBuf;
+      l.fillLocal(bloom, loc);
+      const base = glow * (0.30 + 0.70 * bloom * bloom), partial = fill < 1.6;
+      for (let i = 0; i < l.N; i++) {
+        const x = loc[i * 3], y = loc[i * 3 + 1], z = loc[i * 3 + 2];
+        const wx = x * M[0] + y * M[3] + z * M[6] + o[0], wy = x * M[1] + y * M[4] + z * M[7] + o[1], wz = x * M[2] + y * M[5] + z * M[8] + o[2];
+        pb[i * 3] = wx; pb[i * 3 + 1] = wy; pb[i * 3 + 2] = wz;
+        const c = this.cell(wx, wy); if (c < 0) continue;
+        let f = base * (1 + CAUSTIC * spike10(0.5 + 0.5 * Math.cos(TAU * 4 * l.shimmer[i] - phase)));
+        if (partial) { const s = l.s[i]; f *= sstep(s, s + 0.15, fill) + FILL_HEAD * Math.exp(-(((fill - s - 0.08) / 0.07) ** 2)); }
+        this.add(c, l.paint[i * 3] * f, l.paint[i * 3 + 1] * f, l.paint[i * 3 + 2] * f, PETAL_M);
+      }
+      const grow = 0.35 + 0.65 * bloom, scale = grow * l.size, lf = Math.min(1, Math.max(fill - 0.2, 0)) * glow;
+      for (let i = 0; i < l.lineArea.length; i++) {
+        const x = l.linePos[i * 3] * scale, y = l.linePos[i * 3 + 1] * scale, z = l.linePos[i * 3 + 2] * scale;
+        const c = this.cell(x * M[0] + y * M[3] + z * M[6] + o[0], x * M[1] + y * M[4] + z * M[7] + o[1]); if (c < 0) continue;
+        this.add(c, l.linePaint[i * 3] * lf, l.linePaint[i * 3 + 1] * lf, l.linePaint[i * 3 + 2] * lf, FILAMENT_M);
+      }
+      if (bloom > 0.55) opaque.push(this._anthers(l, scale, M, o, sstep(0.55, 0.9, bloom)));
+      sparks.push({ pb, sp: this.sparkles[li] });
+    });
+
+    this._flush();
+    const color = this.color, kind = this.kind;
+    for (const op of opaque) {
+      for (let k = 0; k < op.n; k++) {
+        const c = op.cell[k], cr = op.rgb[k * 3], cg = op.rgb[k * 3 + 1], cb = op.rgb[k * 3 + 2], part = op.part[k], a = op.alpha[k];
+        const under = luma3(color[c * 3], color[c * 3 + 1], color[c * 3 + 2]);
+        const lift = part === ANTHER_M ? clamp(ANTHER_LIFT * under / Math.max(luma3(cr, cg, cb), 1.0), 1.0, 2.2) : 1;
+        const tr = Math.min(cr * lift, 255), tg = Math.min(cg * lift, 255), tb = Math.min(cb * lift, 255);
+        color[c * 3] += a * (tr - color[c * 3]); color[c * 3 + 1] += a * (tg - color[c * 3 + 1]); color[c * 3 + 2] += a * (tb - color[c * 3 + 2]);
+        if (a > 0.35) kind[c] = part;
+      }
+    }
+    for (const { pb, sp } of sparks) {
+      for (let k = 0; k < sp.chosen.length; k++) {
+        const ch = sp.chosen[k], p = sp.pick[k];
+        let tw = sstep(0.6, 1.0, 0.5 + 0.5 * Math.sin(this.sparkRate[ch] * phase + this.sparkOff[ch]));
+        tw *= sstep(this.sparkStart[ch], this.sparkStart[ch] + 0.3, sec);
+        this._star(pb[p * 3], pb[p * 3 + 1], tw);
+      }
+    }
+    for (let k = 0; k < GLITTER; k++) {
+      let tw = sstep(0.55, 1.0, 0.5 + 0.5 * Math.sin(this.gRate[k] * phase + this.gOff[k]));
+      tw *= sstep(this.gStart[k], this.gStart[k] + 0.3, sec);
+      this._star(this.gPos[k * 3] + 0.012 * Math.sin(phase + this.gOff[k]), this.gPos[k * 3 + 1] + 0.012 * Math.cos(phase + 2 * this.gOff[k]), tw);
+    }
+  }
+
+  _anthers(l, scale, M, o, fade) {
+    const n = l.anKind.length, st = ++this.stamp, touched = [];
+    const [dark, bright] = l.antherColors;
+    for (let i = 0; i < n; i++) {
+      const x = l.anPos[i * 3] * scale, y = l.anPos[i * 3 + 1] * scale, z = l.anPos[i * 3 + 2] * scale;
+      const wx = x * M[0] + y * M[3] + z * M[6] + o[0], wy = x * M[1] + y * M[4] + z * M[7] + o[1], wz = x * M[2] + y * M[5] + z * M[8] + o[2];
+      const c = this.cell(wx, wy); if (c < 0) continue;
+      if (this.stampBest[c] !== st) { this.stampBest[c] = st; this.cnt[c] = 0; this.bestZ[c] = -1e9; touched.push(c); }
+      this.cnt[c]++;
+      if (wz > this.bestZ[c]) { this.bestZ[c] = wz; this.bestIdx[c] = i; }
+    }
+    const counts = touched.map(c => this.cnt[c]).sort((a, b) => a - b);
+    const pos = (counts.length - 1) * 0.7, lo = Math.floor(pos), p70 = counts.length ? counts[lo] + (counts[Math.min(counts.length - 1, lo + 1)] - counts[lo]) * (pos - lo) : 1;
+    const out = { n: touched.length, cell: new Int32Array(touched.length), rgb: new Float32Array(touched.length * 3), part: new Uint8Array(touched.length), alpha: new Float32Array(touched.length) };
+    touched.forEach((c, k) => {
+      const i = this.bestIdx[c], part = l.anKind[i];
+      const nx = l.anNrm[i * 3], ny = l.anNrm[i * 3 + 1], nz = l.anNrm[i * 3 + 2];
+      const wnx = nx * M[0] + ny * M[3] + nz * M[6], wny = nx * M[1] + ny * M[4] + nz * M[7], wnz = nx * M[2] + ny * M[5] + nz * M[8];
+      const shade = 0.25 + 0.75 * clamp(wnx * LD[0] + wny * LD[1] + wnz * LD[2], 0, 1);
+      let col;
+      if (part === STIGMA_M) { const f = 0.55 + 0.45 * shade; col = [STIGMA_COLOR[0] * f, STIGMA_COLOR[1] * f, STIGMA_COLOR[2] * f]; }
+      else if (part === FILAMENT_M) col = FILAMENT_COLOR; else if (part === PISTIL_M) col = PISTIL_COLOR; else col = mix3(dark, bright, shade);
+      const cover = clamp(this.cnt[c] / Math.max(1, p70), 0.3, 1.0), soft = part === ANTHER_M || part === STIGMA_M;
+      out.cell[k] = c; out.rgb[k * 3] = col[0]; out.rgb[k * 3 + 1] = col[1]; out.rgb[k * 3 + 2] = col[2]; out.part[k] = part;
+      out.alpha[k] = fade * (soft ? ANTHER_BLEND * cover : 1.0);
+    });
+    return out;
+  }
+
+  _flush() {
+    const { cols, rows, count } = this, L = this.light, G = this.groups;
+    const soft = new Float32Array(L.length), tmp = new Float32Array(L.length);
+    blurAxis(L, tmp, cols, rows, 3, 1, true); blurAxis(tmp, soft, cols, rows, 3, 1, false);
+    const color = this.color, kind = this.kind;
+    for (let i = 0; i < count; i++) {
+      let best = 0, bv = G[i];
+      for (let k = 1; k < 4; k++) { const v = G[k * count + i]; if (v > bv) { bv = v; best = k; } }
+      kind[i] = best;
+      let r = L[i * 3] + SMOOTHING * (soft[i * 3] - L[i * 3]), gg = L[i * 3 + 1] + SMOOTHING * (soft[i * 3 + 1] - L[i * 3 + 1]), b = L[i * 3 + 2] + SMOOTHING * (soft[i * 3 + 2] - L[i * 3 + 2]);
+      const lum = luma3(r, gg, b), shown = 255 * (1 - Math.exp(-lum * (EXPOSURE / 255))), k = shown / Math.max(lum, 1e-3), w = 0.85 * sstep(WHITE_POINT[0], WHITE_POINT[1], lum * 1);
+      r *= k; gg *= k; b *= k;
+      r += (shown - r) * w; gg += (shown - gg) * w; b += (shown - b) * w;
+      color[i * 3] = clamp(r, 0, 255); color[i * 3 + 1] = clamp(gg, 0, 255); color[i * 3 + 2] = clamp(b, 0, 255);
+    }
+  }
+
+  _star(x, y, tw) {
+    if (tw <= 0.05) return;
+    const c0 = this.cell(x, y); if (c0 < 0) return;
+    const col = c0 % this.cols, row = (c0 - col) / this.cols, cols = this.cols, rows = this.rows;
+    const arms = [[0, 0, 1.0]];
+    for (const reach of [1, 2]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) arms.push([dx * reach, dy * reach, Math.pow(SPARK_ARM, reach)]);
+    const color = this.color, kind = this.kind;
+    for (const [dx, dy, w] of arms) {
+      const cx = col + dx, cy = row + dy; if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) continue;
+      const t = cy * cols + cx, f = w * tw, sr = SPARK_COLOR[0] * f, sg = SPARK_COLOR[1] * f, sb = SPARK_COLOR[2] * f;
+      if (luma3(sr, sg, sb) > luma3(color[t * 3], color[t * 3 + 1], color[t * 3 + 2])) {
+        color[t * 3] = Math.max(color[t * 3], sr); color[t * 3 + 1] = Math.max(color[t * 3 + 1], sg); color[t * 3 + 2] = Math.max(color[t * 3 + 2], sb); kind[t] = SPARK_M;
+      }
+    }
+  }
+}
+
+/* ---------- painter ---------- */
+const FONT_STACK = 'Consolas,"JetBrains Mono",Menlo,"DejaVu Sans Mono","Courier New",monospace';
+class Painter {
+  constructor(width, height, canvas) {
+    const k = width / WIDTH, size = Math.max(8, Math.round(8 * k * 1.15));
+    const probe = document.createElement("canvas").getContext("2d"); probe.font = `bold ${size}px ${FONT_STACK}`;
+    this.cellW = Math.max(4, Math.ceil(probe.measureText("0").width)); this.cellH = Math.max(1, Math.round(size * LINE_HEIGHT));
+    this.scene = new Scene(width, height, this.cellW, this.cellH);
+    const { cols, rows } = this.scene; this.cols = cols; this.rows = rows;
+    this.gw = cols * this.cellW; this.gh = rows * this.cellH;
+    canvas.width = this.gw; canvas.height = this.gh; this.canvas = canvas; this.ctx = canvas.getContext("2d");
+    this.mask = document.createElement("canvas"); this.mask.width = this.gw; this.mask.height = this.gh;
+    this.mctx = this.mask.getContext("2d"); this.maskImg = this.mctx.createImageData(this.gw, this.gh);
+    for (let i = 3; i < this.maskImg.data.length; i += 4) this.maskImg.data[i] = 255;
+    this.glow = document.createElement("canvas"); this.glow.width = cols; this.glow.height = rows;
+    this.gctx = this.glow.getContext("2d"); this.glowImg = this.gctx.createImageData(cols, rows);
+    for (let i = 3; i < this.glowImg.data.length; i += 4) this.glowImg.data[i] = 255;
+    this._atlas(size);
+  }
+  _atlas(size) {
+    const chars = [...new Set(" " + RAMPS.join(""))].sort(), { cellW, cellH } = this;
+    this.blank = chars.indexOf(" ");
+    const cv = document.createElement("canvas"); cv.width = cellW; cv.height = cellH;
+    const cx = cv.getContext("2d", { willReadFrequently: true });
+    this.atlas = chars.map(ch => {
+      cx.fillStyle = "#000"; cx.fillRect(0, 0, cellW, cellH); cx.fillStyle = "#fff"; cx.font = `bold ${size}px ${FONT_STACK}`; cx.textBaseline = "middle"; cx.fillText(ch, 0, cellH / 2 + 0.5);
+      const d = cx.getImageData(0, 0, cellW, cellH).data, out = new Float32Array(cellW * cellH);
+      for (let i = 0; i < out.length; i++) out[i] = ch === " " ? 0 : CELL_FILL + (1 - CELL_FILL) * (d[i * 4] / 255);
+      return out;
+    });
+    this.ramps = RAMPS.map(r => [...r].map(c => chars.indexOf(c)));
+  }
+  draw(sec) {
+    const sc = this.scene; sc.render(sec);
+    const { cols, rows, count } = sc, color = sc.color, kind = sc.kind, { cellW, cellH, gw } = this;
+    const data = this.maskImg.data, emit = new Float32Array(count * 3);
+    for (let cy = 0; cy < rows; cy++) for (let cx = 0; cx < cols; cx++) {
+      const i = cy * cols + cx, kd = kind[i];
+      const r = Math.min(255, color[i * 3] * BRIGHTNESS), g = Math.min(255, color[i * 3 + 1] * BRIGHTNESS), b = Math.min(255, color[i * 3 + 2] * BRIGHTNESS);
+      const lum = luma3(r, g, b), ramp = this.ramps[kd];
+      const ch = lum < 7 ? this.blank : ramp[Math.floor(clamp(lum / 255, 0, 0.999) * ramp.length)], cov = this.atlas[ch];
+      const rr = r / 255, gg = g / 255, bb = b / 255;
+      for (let py = 0; py < cellH; py++) {
+        let o = ((cy * cellH + py) * gw + cx * cellW) * 4, ci = py * cellW;
+        for (let px = 0; px < cellW; px++, o += 4, ci++) { const v = cov[ci]; data[o] = v * r; data[o + 1] = v * g; data[o + 2] = v * b; }
+      }
+      const nl = lum / 255, kg = KIND_GLOW[kd];
+      emit[i * 3] = (r + (NEON_GLOW[0] * nl - r) * NEON_SHARE) * kg; emit[i * 3 + 1] = (g + (NEON_GLOW[1] * nl - g) * NEON_SHARE) * kg; emit[i * 3 + 2] = (b + (NEON_GLOW[2] * nl - b) * NEON_SHARE) * kg;
+      void rr; void gg; void bb;
+    }
+    this.mctx.putImageData(this.maskImg, 0, 0);
+    // glow
+    const near = softGlow(emit, cols, rows, 3, GLOW_RADII[0]);
+    const hw = cols >> 1, hh = rows >> 1, half = new Float32Array(hw * hh * 3);
+    for (let y = 0; y < hh; y++) for (let x = 0; x < hw; x++) for (let c = 0; c < 3; c++) {
+      half[(y * hw + x) * 3 + c] = (emit[((2 * y) * cols + 2 * x) * 3 + c] + emit[((2 * y) * cols + 2 * x + 1) * 3 + c] + emit[((2 * y + 1) * cols + 2 * x) * 3 + c] + emit[((2 * y + 1) * cols + 2 * x + 1) * 3 + c]) / 4;
+    }
+    const w1 = softGlow(half, hw, hh, 3, Math.max(1, GLOW_RADII[1] >> 1)), w2 = softGlow(half, hw, hh, 3, Math.max(1, GLOW_RADII[2] >> 1)), gd = this.glowImg.data;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, hx = x >> 1, hy = y >> 1, inHalf = hx < hw && hy < hh;
+      for (let c = 0; c < 3; c++) {
+        let v = BG[c] + GLOW_GAINS[0] * near[i * 3 + c];
+        if (inHalf) { const j = (hy * hw + hx) * 3 + c; v += GLOW_GAINS[1] * w1[j] + GLOW_GAINS[2] * w2[j]; }
+        gd[i * 4 + c] = v > 255 ? 255 : v;
+      }
+    }
+    this.gctx.putImageData(this.glowImg, 0, 0);
+    const ctx = this.ctx; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.globalCompositeOperation = "source-over"; ctx.drawImage(this.glow, 0, 0, this.gw, this.gh);
+    ctx.globalCompositeOperation = "lighten"; ctx.drawImage(this.mask, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+  }
+}
+
+/* ---------- page ---------- */
+const stage = document.getElementById("stage"), canvas = document.getElementById("c");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let painter = null, seconds = still ? INTRO + 0.6 : 0, last = 0, accum = 0, started = false;
+const gate = document.getElementById("gate"), song = document.getElementById("song"), music = document.getElementById("music");
+function syncMusic() { music.classList.toggle("off", song.paused); music.setAttribute("aria-pressed", String(!song.paused)); }
+function begin() {
+  if (started) return;
+  started = true; seconds = still ? INTRO + 0.6 : 0; last = performance.now(); accum = 0;
+  gate.classList.add("gone");
+  try { song.volume = 0.9; const p = song.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* no audio available */ }
+  syncMusic();
+}
+gate.addEventListener("click", begin);
+music.addEventListener("click", () => { if (song.paused) { const p = song.play(); if (p && p.catch) p.catch(() => {}); } else song.pause(); syncMusic(); });
+song.addEventListener("play", syncMusic); song.addEventListener("pause", syncMusic);
+
+function build() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = clamp(Math.round(stage.clientWidth * dpr), 320, 720) & ~1;
+  const H = Math.round(W * HEIGHT / WIDTH) & ~1;
+  if (painter && Math.abs(painter.scene.ux * 0 + W - painter.reqW) < 40) return;
+  try { painter = new Painter(W, H, canvas); painter.reqW = W; painter.draw(seconds); } catch (e) { console.error(e); }
+}
+let rt = 0; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(build, 250); });
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!painter || !started) return;
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; accum += dt;
+  if (accum < 1 / FPS - 0.002) return;
+  const step = accum; accum = 0;
+  if (!still) seconds += step;
+  const t0 = performance.now(); painter.draw(seconds); window.__frameMs = performance.now() - t0;
+}
+requestAnimationFrame(() => { build(); last = performance.now(); requestAnimationFrame(frame); });
+})();
+</script>
+</body>
+</html>
